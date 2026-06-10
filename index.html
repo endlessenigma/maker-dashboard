@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -20,8 +20,10 @@
       --text-muted: #6b7280;
       --accent-temp: #f97316;
       --accent-hum: #38bdf8;
+      --accent-pressure: #86efac;
       --glow-temp: rgba(249, 115, 22, 0.15);
       --glow-hum: rgba(56, 189, 248, 0.15);
+      --glow-pressure: rgba(134, 239, 172, 0.15);
       --radius: 20px;
     }
 
@@ -81,7 +83,7 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 1.25rem;
       width: 100%;
-      max-width: 520px;
+      max-width: 780px;
     }
 
     .card {
@@ -115,6 +117,10 @@
       background: radial-gradient(circle at 30% 0%, var(--glow-hum), transparent 70%);
     }
 
+    .card--pressure::before {
+      background: radial-gradient(circle at 30% 0%, var(--glow-pressure), transparent 70%);
+    }
+
     .card:hover {
       background: var(--surface-hover);
       transform: translateY(-2px);
@@ -142,6 +148,7 @@
 
     .card--temp .card-value { color: var(--accent-temp); }
     .card--hum .card-value { color: var(--accent-hum); }
+    .card--pressure .card-value { color: var(--accent-pressure); }
 
     .card-unit {
       font-size: 1.25rem;
@@ -197,6 +204,15 @@
       <span class="card-label">Luftfeuchtigkeit</span>
       <p class="card-value" id="hum">—<span class="card-unit">%</span></p>
     </article>
+
+    <article class="card card--pressure">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3a7 7 0 1 0 7 7h-2a5 5 0 1 1-5-5V3z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span class="card-label">Luftdruck</span>
+      <p class="card-value" id="pressure">—<span class="card-unit">hPa</span></p>
+    </article>
   </main>
 
   <footer>
@@ -206,10 +222,12 @@
   <script>
     const tempEl = document.getElementById("temp");
     const humEl = document.getElementById("hum");
+    const pressureEl = document.getElementById("pressure");
     const tsEl = document.getElementById("timestamp");
 
     let temperature = 22.4;
     let humidity = 48.7;
+    let pressure = 1015.2;
 
     function clamp(value, min, max) {
       return Math.min(max, Math.max(min, value));
@@ -223,9 +241,14 @@
       return value.toFixed(1);
     }
 
+    function formatPressure(value) {
+      return value.toFixed(1);
+    }
+
     function updateDisplay() {
       tempEl.innerHTML = `${formatTemp(temperature)}<span class="card-unit">°C</span>`;
       humEl.innerHTML = `${formatHum(humidity)}<span class="card-unit">%</span>`;
+      pressureEl.innerHTML = `${formatPressure(pressure)}<span class="card-unit">hPa</span>`;
 
       const now = new Date();
       tsEl.textContent = now.toLocaleTimeString("de-DE", {
@@ -238,9 +261,11 @@
     function simulateSensor() {
       temperature += (Math.random() - 0.5) * 0.4;
       humidity += (Math.random() - 0.5) * 1.2;
+      pressure += (Math.random() - 0.5) * 0.9;
 
       temperature = clamp(temperature, 18, 30);
       humidity = clamp(humidity, 30, 75);
+      pressure = clamp(pressure, 980, 1045);
 
       updateDisplay();
     }
