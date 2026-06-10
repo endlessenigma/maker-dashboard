@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maker Dashboard</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a22;
+      --surface-hover: #1c212c;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #e8eaed;
+      --text-muted: #6b7280;
+      --accent-temp: #f97316;
+      --accent-hum: #38bdf8;
+      --glow-temp: rgba(249, 115, 22, 0.15);
+      --glow-hum: rgba(56, 189, 248, 0.15);
+      --radius: 20px;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(249, 115, 22, 0.06), transparent);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: background 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .card--temp::before {
+      background: radial-gradient(circle at 30% 0%, var(--glow-temp), transparent 70%);
+    }
+
+    .card--hum::before {
+      background: radial-gradient(circle at 30% 0%, var(--glow-hum), transparent 70%);
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .card-value {
+      font-size: 3rem;
+      font-weight: 300;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s;
+    }
+
+    .card--temp .card-value { color: var(--accent-temp); }
+    .card--hum .card-value { color: var(--accent-hum); }
+
+    .card-unit {
+      font-size: 1.25rem;
+      font-weight: 400;
+      opacity: 0.7;
+      margin-left: 0.15em;
+    }
+
+    .card-icon {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      opacity: 0.12;
+      width: 48px;
+      height: 48px;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    footer span {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Maker Dashboard</h1>
+    <div class="status">
+      <span class="status-dot"></span>
+      ESP32 verbunden
+    </div>
+  </header>
+
+  <main class="grid">
+    <article class="card card--temp">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-10a1 1 0 0 1 1 1v7.17a3 3 0 1 1-2 0V4a1 1 0 0 1 1-1z"/>
+      </svg>
+      <span class="card-label">Temperatur</span>
+      <p class="card-value" id="temp">—<span class="card-unit">°C</span></p>
+    </article>
+
+    <article class="card card--hum">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69z"/>
+      </svg>
+      <span class="card-label">Luftfeuchtigkeit</span>
+      <p class="card-value" id="hum">—<span class="card-unit">%</span></p>
+    </article>
+  </main>
+
+  <footer>
+    Letztes Update: <span id="timestamp">—</span>
+  </footer>
+
+  <script>
+    const tempEl = document.getElementById("temp");
+    const humEl = document.getElementById("hum");
+    const tsEl = document.getElementById("timestamp");
+
+    let temperature = 22.4;
+    let humidity = 48.7;
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function formatTemp(value) {
+      return value.toFixed(1);
+    }
+
+    function formatHum(value) {
+      return value.toFixed(1);
+    }
+
+    function updateDisplay() {
+      tempEl.innerHTML = `${formatTemp(temperature)}<span class="card-unit">°C</span>`;
+      humEl.innerHTML = `${formatHum(humidity)}<span class="card-unit">%</span>`;
+
+      const now = new Date();
+      tsEl.textContent = now.toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+
+    function simulateSensor() {
+      temperature += (Math.random() - 0.5) * 0.4;
+      humidity += (Math.random() - 0.5) * 1.2;
+
+      temperature = clamp(temperature, 18, 30);
+      humidity = clamp(humidity, 30, 75);
+
+      updateDisplay();
+    }
+
+    updateDisplay();
+    setInterval(simulateSensor, 2000);
+  </script>
+
+</body>
+</html>
